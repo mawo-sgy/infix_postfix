@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infix to Postfix Converter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #E8F0FF;
+            color: #1F4AB8;
+            min-height: 100vh;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: #1F4AB8;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #3A7BFF;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(58, 123, 255, 0.15);
+            border: 2px solid rgba(58, 123, 255, 0.2);
+        }
+
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid #3A7BFF;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            background: white;
+            color: #1F4AB8;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #1F4AB8;
+            box-shadow: 0 0 0 3px rgba(58, 123, 255, 0.2);
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            background: #3A7BFF;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(58, 123, 255, 0.3);
+        }
+
+        button:hover:not(:disabled) {
+            background: #1F4AB8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(58, 123, 255, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .example-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(58, 123, 255, 0.1);
+            color: #1F4AB8;
+            border: 1px solid #3A7BFF;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .example-btn:hover {
+            background: rgba(58, 123, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .controls button {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .visualization {
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .current-char {
+            text-align: center;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            background: rgba(58, 123, 255, 0.1);
+            border-radius: 12px;
+            border: 2px dashed #3A7BFF;
+        }
+
+        .current-char-label {
+            font-size: 0.9rem;
+            color: #3A7BFF;
+            margin-bottom: 0.5rem;
+        }
+
+        .current-char-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #1F4AB8;
+            min-height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .current-char-value.empty {
+            color: #9BB5FF;
+        }
+
+        .stack-container, .output-container {
+            margin-bottom: 1.5rem;
+            flex: 1;
+        }
+
+        .container-label {
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #1F4AB8;
+            font-size: 1.1rem;
+        }
+
+        .stack {
+            min-height: 300px;
+            background: #E8F0FF;
+            border: 2px solid #3A7BFF;
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0.5rem;
+            position: relative;
+        }
+
+        .stack::before {
+            content: 'TOP';
+            position: absolute;
+            top: 0.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            color: #3A7BFF;
+            font-weight: 600;
+            opacity: 0.6;
+        }
+
+        .output {
+            min-height: 150px;
+            background: #E8F0FF;
+            border: 2px solid #3A7BFF;
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .stack-item {
+            padding: 0.75rem 1.5rem;
+            background: #3A7BFF;
+            color: white;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 8px rgba(58, 123, 255, 0.3);
+            transition: all 0.3s ease;
+            width: 80px;
+            text-align: center;
+            animation: slideInFromTop 0.4s ease;
+        }
+
+        .stack-item.popping {
+            animation: slideOutToTop 0.4s ease;
+        }
+
+        .output-item {
+            padding: 0.75rem 1rem;
+            background: #1F4AB8;
+            color: white;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 8px rgba(31, 74, 184, 0.3);
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes slideInFromTop {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutToTop {
+            from {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .algorithm-explanation h3 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 1rem;
+            color: #1F4AB8;
+        }
+
+        .algorithm-steps {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .algorithm-steps li {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: rgba(58, 123, 255, 0.1);
+            border-left: 3px solid #3A7BFF;
+            border-radius: 4px;
+        }
+
+        .precedence-table {
+            margin-top: 1rem;
+            background: #E8F0FF;
+            border-radius: 8px;
+            padding: 1rem;
+            border: 2px solid #3A7BFF;
+        }
+
+        .precedence-table h4 {
+            margin-bottom: 0.75rem;
+            color: #1F4AB8;
+        }
+
+        .precedence-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem;
+            border-bottom: 1px solid rgba(58, 123, 255, 0.2);
+        }
+
+        .precedence-row:last-child {
+            border-bottom: none;
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .status-message.success {
+            background: rgba(76, 175, 80, 0.15);
+            color: #2E7D32;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .status-message.error {
+            background: rgba(244, 67, 54, 0.15);
+            color: #C62828;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-section h3 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 1rem;
+            color: #1F4AB8;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Infix to Postfix Converter</h1>
+        <p class="subtitle">Learn how expressions are converted step by step</p>
+
+        <div class="main-content">
+            <div class="left-column">
+                <div class="panel input-section">
+                    <h3>Enter Expression</h3>
+                    <div class="examples">
+                        <span style="margin-right: 0.5rem; color: #3A7BFF;">Examples:</span>
+                        <button class="example-btn" onclick="setExample('A+B*C')">A+B*C</button>
+                        <button class="example-btn" onclick="setExample('(A+B)*(C-D)')">(A+B)*(C-D)</button>
+                        <button class="example-btn" onclick="setExample('A*(B+C)/D')">A*(B+C)/D</button>
+                        <button class="example-btn" onclick="setExample('A+B-C*D')">A+B-C*D</button>
+                        <button class="example-btn" onclick="setExample('(A+B)*C-D')">(A+B)*C-D</button>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="expressionInput" placeholder="Enter infix expression (e.g., A+B*C)" />
+                        <button onclick="convertExpression()">Convert</button>
+                    </div>
+                    <div class="controls" id="controls" style="display: none;">
+                        <button onclick="playAnimation()" id="playBtn">▶ Play</button>
+                        <button onclick="pauseAnimation()" id="pauseBtn">⏸ Pause</button>
+                        <button onclick="stepForward()" id="stepBtn">⏭ Step</button>
+                        <button onclick="resetAnimation()" id="resetBtn">↺ Reset</button>
+                    </div>
+                    <div id="statusMessage"></div>
+                </div>
+
+                <div class="panel algorithm-explanation">
+                    <h3>Algorithm Explanation</h3>
+                    <ul class="algorithm-steps">
+                        <li><strong>Operands (A, B, C, etc.):</strong> Add directly to output</li>
+                        <li><strong>Operators (+, -, *, /):</strong> Push to stack if stack is empty or top has lower precedence. Otherwise, pop operators to output until condition is met.</li>
+                        <li><strong>Left Parenthesis (:</strong> Push to stack</li>
+                        <li><strong>Right Parenthesis ):</strong> Pop all operators to output until left parenthesis is found, then remove the parenthesis</li>
+                        <li><strong>End of expression:</strong> Pop all remaining operators from stack to output</li>
+                    </ul>
+                    <div class="precedence-table">
+                        <h4>Operator Precedence</h4>
+                        <div class="precedence-row">
+                            <span><strong>Operators</strong></span>
+                            <span><strong>Precedence</strong></span>
+                        </div>
+                        <div class="precedence-row">
+                            <span>+ , -</span>
+                            <span>1 (Lowest)</span>
+                        </div>
+                        <div class="precedence-row">
+                            <span>* , /</span>
+                            <span>2 (Highest)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel visualization">
+                <h3 style="font-family: 'Playfair Display', serif; margin-bottom: 1rem; color: #1F4AB8;">Visualization</h3>
+                <div class="current-char">
+                    <div class="current-char-label">Current Character</div>
+                    <div class="current-char-value empty" id="currentChar">—</div>
+                </div>
+                <div class="stack-container">
+                    <div class="container-label">Stack</div>
+                    <div class="stack" id="stack"></div>
+                </div>
+                <div class="output-container">
+                    <div class="container-label">Output (Postfix)</div>
+                    <div class="output" id="output"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let animationSteps = [];
+        let currentStep = 0;
+        let isPlaying = false;
+        let playInterval = null;
+        const PLAY_SPEED = 1500; // milliseconds per step
+
+        function setExample(expr) {
+            document.getElementById('expressionInput').value = expr;
+        }
+
+        function getPrecedence(op) {
+            if (op === '+' || op === '-') return 1;
+            if (op === '*' || op === '/') return 2;
+            return 0;
+        }
+
+        function convertExpression() {
+            const expression = document.getElementById('expressionInput').value.trim();
+            
+            if (!expression) {
+                showStatus('Please enter an expression', 'error');
+                return;
+            }
+
+            // Validate expression (basic check)
+            const validChars = /^[A-Za-z0-9+\-*/()\s]+$/;
+            if (!validChars.test(expression)) {
+                showStatus('Invalid characters in expression', 'error');
+                return;
+            }
+
+            // Generate animation steps
+            animationSteps = generateSteps(expression.replace(/\s/g, ''));
+            currentStep = 0;
+            isPlaying = false;
+            
+            if (playInterval) {
+                clearInterval(playInterval);
+                playInterval = null;
+            }
+
+            document.getElementById('controls').style.display = 'flex';
+            showStatus('Ready to visualize! Click Play or Step to start.', 'success');
+            resetVisualization();
+        }
+
+        function generateSteps(expression) {
+            const steps = [];
+            const stack = [];
+            const output = [];
+            let i = 0;
+
+            while (i < expression.length) {
+                const char = expression[i];
+                const step = {
+                    char: char,
+                    charIndex: i,
+                    stack: [...stack],
+                    output: [...output],
+                    action: ''
+                };
+
+                if (/[A-Za-z0-9]/.test(char)) {
+                    // Operand: add to output
+                    output.push(char);
+                    step.action = `Operand '${char}' added to output`;
+                    steps.push(step);
+                } else if (char === '(') {
+                    // Left parenthesis: push to stack
+                    stack.push(char);
+                    step.action = `Left parenthesis pushed to stack`;
+                    steps.push(step);
+                } else if (char === ')') {
+                    // Right parenthesis: pop until '('
+                    step.action = `Right parenthesis found, popping until '('`;
+                    steps.push(step);
+                    
+                    while (stack.length > 0 && stack[stack.length - 1] !== '(') {
+                        const popped = stack.pop();
+                        output.push(popped);
+                        steps.push({
+                            char: char,
+                            charIndex: i,
+                            stack: [...stack],
+                            output: [...output],
+                            action: `Popped '${popped}' to output`
+                        });
+                    }
+                    
+                    if (stack.length > 0 && stack[stack.length - 1] === '(') {
+                        stack.pop();
+                        steps.push({
+                            char: char,
+                            charIndex: i,
+                            stack: [...stack],
+                            output: [...output],
+                            action: `Removed left parenthesis from stack`
+                        });
+                    }
+                } else if (['+', '-', '*', '/'].includes(char)) {
+                    // Operator
+                    while (stack.length > 0 && 
+                           stack[stack.length - 1] !== '(' &&
+                           getPrecedence(stack[stack.length - 1]) >= getPrecedence(char)) {
+                        const popped = stack.pop();
+                        output.push(popped);
+                        steps.push({
+                            char: char,
+                            charIndex: i,
+                            stack: [...stack],
+                            output: [...output],
+                            action: `Popped '${popped}' to output (higher precedence)`
+                        });
+                    }
+                    stack.push(char);
+                    step.action = `Operator '${char}' pushed to stack`;
+                    steps.push(step);
+                }
+
+                i++;
+            }
+
+            // Pop remaining operators
+            while (stack.length > 0) {
+                const popped = stack.pop();
+                output.push(popped);
+                steps.push({
+                    char: '',
+                    charIndex: expression.length,
+                    stack: [...stack],
+                    output: [...output],
+                    action: `Popped remaining '${popped}' to output`
+                });
+            }
+
+            // Final step
+            steps.push({
+                char: '',
+                charIndex: expression.length,
+                stack: [],
+                output: [...output],
+                action: 'Conversion complete!'
+            });
+
+            return steps;
+        }
+
+        function renderStep(step) {
+            // Update current character
+            const currentCharEl = document.getElementById('currentChar');
+            if (step.char) {
+                currentCharEl.textContent = step.char;
+                currentCharEl.classList.remove('empty');
+            } else {
+                currentCharEl.textContent = '—';
+                currentCharEl.classList.add('empty');
+            }
+
+            // Update stack
+            const stackEl = document.getElementById('stack');
+            stackEl.innerHTML = '';
+            if (step.stack.length === 0) {
+                stackEl.innerHTML = '<div style="color: #9BB5FF; font-style: italic; margin: auto;">(empty)</div>';
+            } else {
+                // Render stack items in reverse order so top appears at top visually
+                const reversedStack = [...step.stack].reverse();
+                reversedStack.forEach((item, index) => {
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'stack-item';
+                    itemEl.textContent = item;
+                    stackEl.appendChild(itemEl);
+                });
+            }
+
+            // Update output
+            const outputEl = document.getElementById('output');
+            outputEl.innerHTML = '';
+            if (step.output.length === 0) {
+                outputEl.innerHTML = '<div style="color: #9BB5FF; font-style: italic;">(empty)</div>';
+            } else {
+                step.output.forEach((item) => {
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'output-item';
+                    itemEl.textContent = item;
+                    outputEl.appendChild(itemEl);
+                });
+            }
+
+            // Update status
+            if (step.action) {
+                showStatus(step.action, 'success');
+            }
+        }
+
+        function resetVisualization() {
+            document.getElementById('currentChar').textContent = '—';
+            document.getElementById('currentChar').classList.add('empty');
+            document.getElementById('stack').innerHTML = '<div style="color: #9BB5FF; font-style: italic; margin: auto;">(empty)</div>';
+            document.getElementById('output').innerHTML = '<div style="color: #9BB5FF; font-style: italic;">(empty)</div>';
+            currentStep = 0;
+        }
+
+        function playAnimation() {
+            if (animationSteps.length === 0) return;
+            
+            isPlaying = true;
+            document.getElementById('playBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = false;
+            document.getElementById('stepBtn').disabled = true;
+
+            if (currentStep >= animationSteps.length) {
+                currentStep = 0;
+                resetVisualization();
+            }
+
+            playInterval = setInterval(() => {
+                if (currentStep < animationSteps.length) {
+                    renderStep(animationSteps[currentStep]);
+                    currentStep++;
+                } else {
+                    pauseAnimation();
+                    showStatus('Animation complete!', 'success');
+                }
+            }, PLAY_SPEED);
+        }
+
+        function pauseAnimation() {
+            isPlaying = false;
+            if (playInterval) {
+                clearInterval(playInterval);
+                playInterval = null;
+            }
+            document.getElementById('playBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('stepBtn').disabled = false;
+        }
+
+        function stepForward() {
+            if (animationSteps.length === 0) return;
+            
+            if (isPlaying) {
+                pauseAnimation();
+            }
+
+            if (currentStep < animationSteps.length) {
+                renderStep(animationSteps[currentStep]);
+                currentStep++;
+            } else {
+                showStatus('Reached the end. Click Reset to start over.', 'success');
+            }
+        }
+
+        function resetAnimation() {
+            pauseAnimation();
+            currentStep = 0;
+            resetVisualization();
+            showStatus('Reset. Click Play or Step to start.', 'success');
+        }
+
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = `status-message ${type}`;
+        }
+
+        // Allow Enter key to convert
+        document.getElementById('expressionInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                convertExpression();
+            }
+        });
+    </script>
+</body>
+</html>
